@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:permissions_plugin/gen/android.g.dart';
-import 'package:permissions_plugin/permissions_plugin.dart';
 import 'package:jni/jni.dart';
+import 'package:jni_flutter/jni_flutter.dart';
+import 'package:permissions_plugin/permissions_plugin.dart';
 
 void main() {
   runApp(const MyApp());
@@ -62,11 +62,13 @@ class _MyAppState extends State<MyApp> {
               FilledButton(
                 child: Text("Request Camera Permissions"),
                 onPressed: () {
-_permissionsPlugin.checkAndRequestPermission(
-        Jni.androidApplicationContext,
-        "android.permission.CAMERA",
-        () {},
-      );
+                  using((arena) {
+                    _permissionsPlugin.checkAndRequestPermission(
+                      androidApplicationContext..releasedBy(arena),
+                      "android.permission.CAMERA",
+                      () {},
+                    );
+                  });
                 },
               ),
             ],

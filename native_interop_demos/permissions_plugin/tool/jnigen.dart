@@ -2,18 +2,21 @@ import 'dart:io';
 
 import 'package:jnigen/jnigen.dart';
 
-void main(List<String> args) {
+Future<void> main(List<String> args) async {
   final packageRoot = Platform.script.resolve('../');
-  generateJniBindings(
-    Config(
-      outputConfig: OutputConfig(
-        dartConfig: DartCodeOutputConfig(
-          path: packageRoot.resolve('lib/gen/android.g.dart'),
-          structure: OutputStructure.singleFile,
-        ),
+  Directory.current = packageRoot.toFilePath();
+  await JniGenerator(
+    output: Output(
+      dart: DartOutput(
+        path: packageRoot.resolve('lib/gen/android.g.dart'),
+        structure: OutputStructure.singleFile,
       ),
-      androidSdkConfig: AndroidSdkConfig(addGradleDeps: true, androidExample: 'example/'),
-      //sourcePath: [packageRoot.resolve('android/src/main/kotlin/com/example/android_launch_activity')],
+    ),
+    input: Input(
+      androidSdk: AndroidSdk(
+        addGradleDeps: true,
+        androidExample: packageRoot.resolve('example/'),
+      ),
       classes: [
         // provided by Android OS
         'android.app.Application',
@@ -25,11 +28,10 @@ void main(List<String> args) {
         'androidx.activity.result.ActivityResultLauncher',
         'androidx.activity.result.contract.ActivityResultContract',
         'android.content.Intent',
-        //'android.content.Context',
         'androidx.core.content.ContextCompat',
         'android.Manifest',
-        'android.content.pm.PackageManager'
+        'android.content.pm.PackageManager',
       ],
     ),
-  );
+  ).generate();
 }

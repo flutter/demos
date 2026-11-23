@@ -6,13 +6,13 @@ version: 1.0.0
 publish_to: none
 
 environment:
-  sdk: ^3.6.2
+  sdk: ^3.10.0
 
 # Add regular dependencies here.
 dependencies:
-  jni: ^0.15.2
+  jni: ^1.2.1
 
 dev_dependencies:
-  jnigen: ^0.15.0
+  jnigen: ^1.1.0
   lints: ^5.0.0
   test: ^1.24.0

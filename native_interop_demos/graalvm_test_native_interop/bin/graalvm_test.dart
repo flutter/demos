@@ -1,10 +1,9 @@
-import 'package:jni/jni.dart';
-import 'package:path/path.dart';
+import 'package:graalvm_test/graal/java/lang/CharSequence.dart';
 import 'package:graalvm_test/graal/org/graalvm/polyglot/_package.dart' as graal;
+import 'package:jni/jni.dart';
 
 void main(List<String> arguments) {
   Jni.spawn(
-    dylibDir: join('build', 'jni_libs'),
     classPath: [
       './mvn_jar/collections-24.2.2.jar',
       './mvn_jar/icu4j-24.2.2.jar',
@@ -19,17 +18,27 @@ void main(List<String> arguments) {
       './mvn_jar/truffle-enterprise-24.2.2.jar',
       './mvn_jar/truffle-runtime-24.2.2.jar',
       './mvn_jar/word-24.2.2.jar',
-      './mvn_jar/xz-24.2.2.jar'
+      './mvn_jar/xz-24.2.2.jar',
     ],
   );
 
-  var jsCode = "(function myFun(param){console.log('Hello ' + param + ' from JS');})";
+  const jsCode =
+      "(function myFun(param){console.log('Hello ' + param + ' from JS');})";
 
-  var langs = JArray.of(JString.type, ["js".toJString()]);
-  var context = graal.Context.create(langs);
-  var value = context?.eval$1("js".toJString(), jsCode.toJString());
-  print(value);
-  value?.execute(JArray.of(JString.type, ["World".toJString()]));
-  return;
+  using((arena) {
+    final jsLang = 'js'.toJString()..releasedBy(arena);
+    final langs = JArray.of(JString.type, [jsLang])..releasedBy(arena);
+    final context = graal.Context.create(langs)?..releasedBy(arena);
+    final value = context?.eval$1(
+      jsLang,
+      jsCode.toJString().as(CharSequence.type, releaseOriginal: true)
+        ..releasedBy(arena),
+    )?..releasedBy(arena);
+    print(value);
+    value?.execute(
+      JArray.of(JString.type, ['World'.toJString()..releasedBy(arena)])
+        ..releasedBy(arena),
+    );
+  });
 }
 

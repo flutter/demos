@@ -1,8 +1,7 @@
-import 'package:jni_leveldb/jni_leveldb.dart' as jni_leveldb;
 import 'dart:io';
-import 'package:jni/jni.dart';
 
-import 'package:path/path.dart';
+import 'package:jni/jni.dart';
+import 'package:jni_leveldb/jni_leveldb.dart' as jni_leveldb;
 
 const jarError = '';
 

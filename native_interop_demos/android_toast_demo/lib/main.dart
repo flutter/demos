@@ -2,26 +2,33 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'package:android_toast_demo/gen/android/os/_package.dart';
+import 'package:android_toast_demo/gen/android/content/Context.dart';
 import 'package:android_toast_demo/gen/android/widget/_package.dart';
-import 'package:flutter/foundation.dart';
+import 'package:android_toast_demo/gen/java/lang/CharSequence.dart';
 import 'package:flutter/material.dart';
 import 'package:jni/jni.dart';
-
-
-JObject context = Jni.androidApplicationContext;
-
+import 'package:jni_flutter/jni_flutter.dart';
 
 /// Display DateTime retrieved from Dart
 void showToast() {
-  final message = 'The time is now ${DateTime.now()}';
+  using((arena) {
+    final context = androidApplicationContext
+        .as(Context.type, releaseOriginal: true)
+      ..releasedBy(arena);
+    final message = 'The time is now ${DateTime.now()}'
+        .toJString()
+        .as(CharSequence.type, releaseOriginal: true)
+      ..releasedBy(arena);
 
-// Corresponds  to this second signature
-// public static Toast makeText (Context context,
-//              CharSequence text,
-//                int duration)
-// First one uses R namespace resources
-  Toast.makeText$1(context, message.toJString(), Toast.LENGTH_LONG)!.show();
+    // Corresponds to this second signature:
+    // public static Toast makeText (Context context,
+    //              CharSequence text,
+    //                int duration)
+    // First one uses R namespace resources
+    Toast.makeText$1(context, message, Toast.LENGTH_LONG)
+      ?..releasedBy(arena)
+      ..show();
+  });
 }
 
 void main() {

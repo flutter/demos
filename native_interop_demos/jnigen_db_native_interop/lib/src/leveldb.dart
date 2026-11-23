@@ -29,8 +29,8 @@ class LevelDB {
 
   void putBytes(Uint8List key, Uint8List value) {
     using((arena) {
-      final jKey = JByteArray.from(key)..releasedBy(arena);
-      final jValue = JByteArray.from(value)..releasedBy(arena);
+      final jKey = JByteArray.of(key)..releasedBy(arena);
+      final jValue = JByteArray.of(value)..releasedBy(arena);
       _db.put(jKey, jValue);
     });
   }
@@ -45,14 +45,12 @@ class LevelDB {
 
   Uint8List? getBytes(Uint8List key) {
     return using((arena) {
-      final jKey = JByteArray.from(key)..releasedBy(arena);
-      final value = _db.get(jKey);
+      final jKey = JByteArray.of(key)..releasedBy(arena);
+      final value = _db.get(jKey)?..releasedBy(arena);
       if (value == null) {
         return null;
       }
-      final bytes = value.toList();
-      value.release();
-      return Uint8List.fromList(bytes);
+      return Uint8List.fromList(value.asDart());
     });
   }
 
@@ -62,7 +60,7 @@ class LevelDB {
 
   void deleteBytes(Uint8List key) {
     using((arena) {
-      final jKey = JByteArray.from(key)..releasedBy(arena);
+      final jKey = JByteArray.of(key)..releasedBy(arena);
       _db.delete(jKey);
     });
   }
@@ -80,8 +78,8 @@ class LevelDB {
         final entry = iterator.next();
         if (entry == null) continue;
         
-        final keyBytes = entry.getKey();
-        final valueBytes = entry.getValue();
+        final keyBytes = entry.key;
+        final valueBytes = entry.value;
 
         if (keyBytes == null || valueBytes == null) {
             keyBytes?.release();
@@ -90,8 +88,8 @@ class LevelDB {
             continue;
         }
         
-        final key = utf8.decode(keyBytes.toList());
-        final value = utf8.decode(valueBytes.toList());
+        final key = utf8.decode(keyBytes.asDart());
+        final value = utf8.decode(valueBytes.asDart());
         
         keyBytes.release();
         valueBytes.release();

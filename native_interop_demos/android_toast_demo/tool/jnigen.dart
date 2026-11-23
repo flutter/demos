@@ -2,20 +2,21 @@ import 'dart:io';
 
 import 'package:jnigen/jnigen.dart';
 
-void main(List<String> args) {
+Future<void> main(List<String> args) async {
   final packageRoot = Platform.script.resolve('../');
-  generateJniBindings(
-    Config(
-      outputConfig: OutputConfig(
-        dartConfig: DartCodeOutputConfig(
-          path: packageRoot.resolve('lib/gen/'),
-          structure: OutputStructure.packageStructure,
-        ),
+  Directory.current = packageRoot.toFilePath();
+  await JniGenerator(
+    output: Output(
+      dart: DartOutput(
+        path: packageRoot.resolve('lib/gen/'),
+        structure: OutputStructure.packageStructure,
       ),
-      androidSdkConfig: AndroidSdkConfig(addGradleDeps: true),
+    ),
+    input: Input(
+      androidSdk: AndroidSdk(addGradleDeps: true),
       classes: [
         'android.widget.Toast', // provided by Android OS
       ],
     ),
-  );
+  ).generate();
 }

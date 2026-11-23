@@ -8,14 +8,13 @@ A sample command-line application demonstrating how to create an idiomatic Dart 
 
 ## Setup and Running
 
-1.  **Generate Bindings and Build JNI code:**
+1.  **Generate Bindings:**
 
-    Run `jnigen` to download the required Java libraries, generate Dart bindings, and build the JNI glue code.
+    Run `jnigen` to download the required Java libraries and generate Dart bindings.
 
     ```bash
-    dart run jni:setup
-    dart run jnigen:setup
-    dart run jnigen --config jnigen.yaml
+    dart pub get
+    dart run tool/jnigen.dart
     ```
 
 2.  **Run the application:**
@@ -40,8 +39,8 @@ JNI objects are handles to resources in the JVM. Failing to release them causes 
 ```dart
 void putBytes(Uint8List key, Uint8List value) {
   using((arena) {
-    final jKey = JByteArray.from(key)..releasedBy(arena);
-    final jValue = JByteArray.from(value)..releasedBy(arena);
+    final jKey = JByteArray.of(key)..releasedBy(arena);
+    final jValue = JByteArray.of(value)..releasedBy(arena);
     _db.put(jKey, jValue);
   });
 }

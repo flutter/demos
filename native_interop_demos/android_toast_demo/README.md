@@ -7,10 +7,7 @@ This example shows how to initiate an Android `Toast` message from Dart directly
 - Run `flutter run` to run the app.
 
 - To regenerate bindings after changing Java code, run
-  `dart run tool/jnigen.dart`. This requires at least one APK build to have
-  been run before, so that  JNIgen can obtain classpaths of Android Gradle
-  libraries. Therefore, run `flutter build apk` once before generating bindings
-  for the first time, or after a `flutter clean`.
+  `dart run tool/jnigen.dart`.
 
 ### General steps
 
